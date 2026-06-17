@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BigQuery Release Notes Tracker & Broadcaster</title>
+    <meta name="description" content="Track and share Google Cloud BigQuery release updates instantly on Twitter. Search, filter, and draft tweets with this modern developer utility.">
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <!-- CSS Stylesheet -->
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+<body class="dark-theme">
+    <!-- Background glow shapes for ambient light -->
+    <div class="ambient-glow glow-1"></div>
+    <div class="ambient-glow glow-2"></div>
+    <div class="ambient-glow glow-3"></div>
+
+    <div class="app-container">
+        <!-- Header -->
+        <header class="app-header">
+            <div class="logo-area">
+                <svg class="cloud-logo" viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M17.5 19A3.5 3.5 0 0 0 21 15.5c0-2.79-2.54-4.5-5-4.5-.42-3.32-3.17-6-6.5-6-3.87 0-7 3.13-7 7 0 .28.02.55.05.82A4.5 4.5 0 0 0 6 22h11.5z"/>
+                </svg>
+                <div class="logo-text">
+                    <h1>BigQuery <span>Release Notes</span></h1>
+                    <span class="sub-logo-text">Developer Dashboard & Tweet Broadcast</span>
+                </div>
+            </div>
+            
+            <div class="sync-actions">
+                <div class="sync-status">
+                    <span class="pulse-indicator"></span>
+                    <span id="sync-text">Loading feed status...</span>
+                </div>
+                <button id="refresh-btn" class="btn btn-primary btn-icon" title="Refresh Release Notes">
+                    <svg class="icon-refresh" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"/>
+                    </svg>
+                    <span>Refresh</span>
+                </button>
+            </div>
+        </header>
+
+        <!-- Main Workspace -->
+        <main class="app-main">
+            <!-- Filter & Search Panel -->
+            <section class="controls-panel card" aria-label="Filters and Search">
+                <div class="search-box">
+                    <svg class="search-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+                    </svg>
+                    <input type="text" id="search-input" placeholder="Search keywords (e.g. Gemini, partition, performance)..." aria-label="Search release notes">
+                    <button id="search-clear-btn" class="search-clear" style="display: none;" title="Clear search">
+                        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+                        </svg>
+                    </button>
+                </div>
+                
+                <div class="filters-container">
+                    <span class="filter-label">Filter by:</span>
+                    <div class="filter-tags" id="category-filters">
+                        <button class="filter-tag active" data-category="all">All <span class="badge" id="badge-all">0</span></button>
+                        <button class="filter-tag" data-category="Feature">Features <span class="badge" id="badge-feature">0</span></button>
+                        <button class="filter-tag" data-category="Announcement">Announcements <span class="badge" id="badge-announcement">0</span></button>
+                        <button class="filter-tag" data-category="Issue">Issues <span class="badge" id="badge-issue">0</span></button>
+                        <button class="filter-tag" data-category="Deprecated">Deprecated <span class="badge" id="badge-deprecated">0</span></button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Grid & Details Wrapper -->
+            <div class="content-layout">
+                <!-- Feed Column -->
+                <section class="feed-section" aria-label="Release Notes Feed">
+                    <!-- Loading Shimmer Skeleton (shown initially) -->
+                    <div id="shimmer-loader" class="shimmer-container">
+                        <div class="shimmer-card">
+                            <div class="shimmer-header"><span class="shimmer-badge"></span><span class="shimmer-date"></span></div>
+                            <div class="shimmer-line"></div>
+                            <div class="shimmer-line shorter"></div>
+                            <div class="shimmer-footer"><span class="shimmer-btn"></span><span class="shimmer-btn"></span></div>
+                        </div>
+                        <div class="shimmer-card">
+                            <div class="shimmer-header"><span class="shimmer-badge"></span><span class="shimmer-date"></span></div>
+                            <div class="shimmer-line"></div>
+                            <div class="shimmer-line"></div>
+                            <div class="shimmer-line shorter"></div>
+                            <div class="shimmer-footer"><span class="shimmer-btn"></span><span class="shimmer-btn"></span></div>
+                        </div>
+                        <div class="shimmer-card">
+                            <div class="shimmer-header"><span class="shimmer-badge"></span><span class="shimmer-date"></span></div>
+                            <div class="shimmer-line"></div>
+                            <div class="shimmer-line shorter"></div>
+                            <div class="shimmer-footer"><span class="shimmer-btn"></span><span class="shimmer-btn"></span></div>
+                        </div>
+                    </div>
+
+                    <!-- Empty State -->
+                    <div id="empty-state" class="empty-state card" style="display: none;">
+                        <svg viewBox="0 0 24 24" width="48" height="48" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                            <circle cx="12" cy="12" r="10"/><line x1="8" y1="12" x2="16" y2="12"/><line x1="12" y1="8" x2="12" y2="16"/>
+                        </svg>
+                        <h3>No release notes found</h3>
+                        <p>Try tweaking your filter selections or typing a different keyword in the search bar.</p>
+                        <button id="reset-filters-btn" class="btn btn-secondary btn-sm">Reset Filters</button>
+                    </div>
+
+                    <!-- Release Notes List -->
+                    <div id="notes-container" class="notes-grid"></div>
+                </section>
+
+                <!-- Tweet Composer Panel (Sticky Sidebar) -->
+                <aside class="composer-sidebar" id="composer-sidebar">
+                    <div class="composer-card card" id="composer-card">
+                        <div class="composer-header">
+                            <svg class="icon-twitter" viewBox="0 0 24 24" width="22" height="22" fill="currentColor">
+                                <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/>
+                            </svg>
+                            <h3>Tweet Broadcast Composer</h3>
+                        </div>
+                        
+                        <div class="composer-body">
+                            <!-- Unselected State -->
+                            <div id="composer-empty-state" class="composer-empty">
+                                <p>Select an update from the feed to compose and broadcast a Tweet instantly.</p>
+                                <div class="composer-prompt-arrow">
+                                    <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                        <line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/>
+                                    </svg>
+                                    <span>Click "Share & Tweet" on any card</span>
+                                </div>
+                            </div>
+                            
+                            <!-- Selected / Editing State -->
+                            <div id="composer-active-state" class="composer-active" style="display: none;">
+                                <div class="selected-details">
+                                    <span id="composer-update-badge" class="badge-type">Feature</span>
+                                    <span id="composer-update-date" class="update-date">June 15, 2026</span>
+                                </div>
+                                
+                                <div class="original-snippet-box">
+                                    <strong>Original Text Preview:</strong>
+                                    <p id="composer-snippet-text">...</p>
+                                </div>
+
+                                <div class="tweet-editor-group">
+                                    <label for="tweet-textarea">Customize Tweet:</label>
+                                    <textarea id="tweet-textarea" rows="6" maxlength="280" placeholder="Draft your tweet here..."></textarea>
+                                    
+                                    <div class="tweet-meta-info">
+                                        <div class="char-count-container">
+                                            <span id="char-count">0</span>/280 characters
+                                        </div>
+                                        <button id="tweet-auto-fill-btn" class="btn btn-link btn-xs" title="Reset to auto-draft format">
+                                            Reset Draft
+                                        </button>
+                                    </div>
+                                </div>
+
+                                <div class="hashtags-suggestion">
+                                    <span class="suggestion-title">Quick hashtags (click to add):</span>
+                                    <div class="tags-row">
+                                        <button class="hashtag-btn" data-tag="#BigQuery">#BigQuery</button>
+                                        <button class="hashtag-btn" data-tag="#GoogleCloud">#GoogleCloud</button>
+                                        <button class="hashtag-btn" data-tag="#GCP">#GCP</button>
+                                        <button class="hashtag-btn" data-tag="#DataEngineering">#DataEngineering</button>
+                                        <button class="hashtag-btn" data-tag="#GenerativeAI">#GenerativeAI</button>
+                                    </div>
+                                </div>
+
+                                <div class="composer-actions">
+                                    <button id="cancel-selection-btn" class="btn btn-secondary">
+                                        Cancel
+                                    </button>
+                                    <button id="send-tweet-btn" class="btn btn-twitter btn-icon">
+                                        <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor">
+                                            <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/>
+                                        </svg>
+                                        <span>Tweet on X</span>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </aside>
+            </div>
+        </main>
+        
+        <!-- Footer -->
+        <footer class="app-footer">
+            <p>BigQuery Release Notes Dashboard. Built with Node.js Express, Vanilla JS, and CSS.</p>
+            <p class="footer-links">
+                <a href="https://docs.cloud.google.com/bigquery/docs/release-notes" target="_blank" rel="noopener">Official Release Notes Feed</a>
+                <span class="bullet">&bull;</span>
+                <span id="footer-version">v1.0.0</span>
+            </p>
+        </footer>
+    </div>
+
+    <!-- Script Resource -->
+    <script src="js/client.js"></script>
+</body>
+</html>
